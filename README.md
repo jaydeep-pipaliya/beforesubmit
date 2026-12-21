@@ -61,6 +61,8 @@ $ npx beforesubmit audit http://bank.localhost:4173/
 
 That's the bundled [demo](#try-it-in-30-seconds). Known vendors show by name (`Meta Pixel`, `X / Twitter Pixel`, `Reddit Pixel`, `TikTok Pixel`, ...). Unknown third parties still get flagged by hostname.
 
+It also catches the second-order leak nobody looks for: error trackers like Bugsnag and Sentry log every network request as a "breadcrumb", so the pixel URL with your hashed email inside rides along in the next error report.
+
 ## How it works
 
 - **It remembers what you type, only in the page's memory.** Every field gets classified (email, phone, SSN, card, DOB, ...) and expanded into the forms trackers actually send: raw, trimmed, lowercased, digits only, E.164 phone, URL-encoded, Base64, and SHA-256 / SHA-1 / MD5 in hex and Base64.
@@ -120,7 +122,7 @@ npx beforesubmit audit http://localhost:3000/signup --ci
 | `--ci` | Exit 1 if anything leaks |
 | `--anonymize` | Replace site names with `site-001`, `site-002`, ... in reports |
 | `--observe` | Let leaking requests through (default: abort them) |
-| `--wait <ms>` | Time to wait after filling (default 3000) |
+| `--wait <ms>` / `--max-wait <ms>` | Minimum wait after filling (default 3000), then keep waiting while third-party traffic continues, up to 12000 |
 | `--concurrency <n>` | Sites in parallel (default 2) |
 | `--json`, `--headed`, `--timeout`, `--ua-suffix` | See `--help` |
 

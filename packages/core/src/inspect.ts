@@ -4,7 +4,9 @@ import { parseUrl } from './site.js';
 /** Bodies beyond this are inspected only up to the cap, so huge uploads never stall the page. */
 export const MAX_BODY_BYTES = 512 * 1024;
 const MAX_LEAVES = 20_000;
-const MAX_DEPTH = 4;
+/** Decoding layers (JSON in a string, URL-encoding, Base64, URLs in strings). Object nesting does not count. */
+const MAX_DEPTH = 6;
+const MAX_NESTING = 64;
 
 export interface Extracted {
   tokens: Set<string>;
@@ -62,6 +64,9 @@ class Collector {
       }
     }
     if (/^https?:\/\//i.test(t)) this.addUrl(t, depth + 1);
+    else if (t.length < MAX_BODY_BYTES && /\bhttps?:\/\/\S/i.test(t)) {
+      for (const m of t.match(/\bhttps?:\/\/[^\s"'<>]+/gi) ?? []) this.addUrl(m, depth + 1);
+    }
     else if (t.includes('=') && /^[^\s=&]+=[^&]*(&[^\s=&]+=[^&]*)*$/.test(t)) {
       for (const [k, v] of new URLSearchParams(t)) {
         this.addString(k, depth + 1);
@@ -89,18 +94,18 @@ class Collector {
     }
   }
 
-  addValue(value: unknown, depth: number): void {
-    if (depth > MAX_DEPTH + 2 || this.leaves >= MAX_LEAVES || value == null) return;
+  addValue(value: unknown, depth: number, nesting = 0): void {
+    if (nesting > MAX_NESTING || this.leaves >= MAX_LEAVES || value == null) return;
     if (typeof value === 'string') return this.addString(value, depth);
     if (typeof value === 'number' || typeof value === 'bigint') return this.addString(String(value), depth);
     if (typeof value !== 'object') return;
     if (Array.isArray(value)) {
-      for (const v of value) this.addValue(v, depth + 1);
+      for (const v of value) this.addValue(v, depth, nesting + 1);
       return;
     }
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      this.addString(k, depth + 1);
-      this.addValue(v, depth + 1);
+      this.addString(k, depth);
+      this.addValue(v, depth, nesting + 1);
     }
   }
 

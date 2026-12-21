@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AuditResult } from '../src/audit.js';
 import { normalizeUrl, parseArgs } from '../src/cli.js';
-import { renderBox, visible } from '../src/render.js';
+import { renderBox, renderOneLine, visible } from '../src/render.js';
 import { anonymize, summarize, toMarkdown } from '../src/report.js';
 import { SYNTHETIC, syntheticValue } from '../src/synthetic.js';
 
@@ -81,5 +81,15 @@ describe('synthetic values', () => {
     expect(syntheticValue('ssn', { name: 'ssn', maxLength: 9 })).toBe('900010001');
     expect(syntheticValue('dob', { name: 'dob', type: 'date' })).toBe('1923-04-05');
     expect(syntheticValue('phone', { type: 'number' })).toBe('2025550143');
+  });
+});
+
+describe('pages without fields', () => {
+  it('are not reported as PASS', () => {
+    const none: AuditResult = { ...clean, fieldsTested: [] };
+    const box = renderBox(none, 78);
+    expect(box).toContain('NO FIELDS');
+    expect(box).not.toContain('PASS');
+    expect(renderOneLine(none)).toContain('SKIP');
   });
 });

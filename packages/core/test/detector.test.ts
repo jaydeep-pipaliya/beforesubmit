@@ -135,6 +135,20 @@ describe('payload shapes', () => {
     const n = detector([['full_name', 'Jane Q Doe']]);
     expect(kinds(n, 'name=Jane+Q+Doe&x=1')).toEqual(['full_name:plaintext']);
   });
+  it('error-tracker breadcrumbs: hash inside URL-encoded JSON inside a URL inside deep JSON', () => {
+    const blockedUrl = `https://ct.pinterest.com/user/?pd=${encodeURIComponent(JSON.stringify({ aem: hex('sha256', EMAIL.toLowerCase()) }))}&cb=1`;
+    const body = JSON.stringify({
+      apiKey: 'k',
+      events: [{ exceptions: [{ message: 'x' }], breadcrumbs: [{ type: 'request', name: 'XMLHttpRequest error', metaData: { request: `GET ${blockedUrl}` } }] }],
+    });
+    expect(kinds(d, body, 'https://notify.bugsnag.com/')).toEqual(['email:sha256_hex']);
+    expect(d.inspect(PAGE, { url: 'https://notify.bugsnag.com/', body }).vendorName).toBe('Bugsnag');
+  });
+  it('nesting depth alone never hides a value', () => {
+    let v: unknown = { ssn: ssnHash };
+    for (let i = 0; i < 40; i++) v = { level: [v] };
+    expect(kinds(d, JSON.stringify(v))).toEqual(['ssn:sha256_hex']);
+  });
   it('ignores unrelated payloads', () => {
     expect(kinds(d, JSON.stringify({ event: 'PageView', ts: Date.now(), id: hex('sha256', 'someone-else@x.com') }))).toEqual([]);
   });

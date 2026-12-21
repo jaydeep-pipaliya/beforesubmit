@@ -14,6 +14,7 @@ export const c = {
   leak: sgr('1;97;41'),
   pass: sgr('1;30;42'),
   error: sgr('1;97;45'),
+  skip: sgr('1;30;47'),
 };
 
 const ANSI = /\x1b\[[0-9;]*m/g;
@@ -62,6 +63,8 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
   const rows = groupLeaks(r.leaks);
   if (!r.ok) {
     line(c.red(fit(`Could not finish: ${r.error ?? 'unknown error'}`, inner)));
+  } else if (r.fieldsTested.length === 0) {
+    line(c.dim(fit('No visible PII fields to test on this page. Point it at the form URL.', inner)));
   } else if (rows.length === 0) {
     line(c.green(fit(`✓ No typed data reached any of ${r.thirdPartyHosts.length} third-party hosts`, inner)));
   } else {
@@ -79,7 +82,9 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
   const hosts = new Set(leaks.map((l) => l.targetHost)).size;
   const verdict = !r.ok
     ? `${c.error(' ERROR ')} ${c.dim('audit did not complete')}`
-    : rows.length
+    : r.fieldsTested.length === 0
+      ? `${c.skip(' NO FIELDS ')} ${c.dim('nothing to test · Submit never clicked')}`
+      : rows.length
       ? `${c.leak(' LEAK ')} ${c.bold(`${leaks.length} pre-submit leak${leaks.length === 1 ? '' : 's'}`)}${hosts ? ` to ${hosts} third part${hosts === 1 ? 'y' : 'ies'}` : ''} ${c.dim('· Submit never clicked')}`
       : `${c.pass(' PASS ')} ${c.bold('0 pre-submit leaks')} ${c.dim(`· ${r.requests} requests checked · Submit never clicked`)}`;
   line(verdict);
@@ -90,7 +95,8 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
 export function renderOneLine(r: AuditResult): string {
   if (!r.ok) return `${c.error(' ERR  ')} ${r.url} ${c.dim(r.error ?? '')}`;
   const rows = groupLeaks(r.leaks);
-  if (!rows.length) return `${c.pass(' PASS ')} ${r.site} ${c.dim(`${r.fieldsTested.length} fields`)}`;
+  if (!r.fieldsTested.length && !rows.length) return `${c.skip(' SKIP ')} ${r.site} ${c.dim('no PII fields found')}`;
+  if (!rows.length) return `${c.pass(' PASS ')} ${r.site} ${c.dim(`${r.fieldsTested.length} field${r.fieldsTested.length === 1 ? "" : "s"}`)}`;
   const top = rows.slice(0, 2).map((row) => `${row.who}: ${SHORT_FIELD_LABELS[row.field]} ${row.encodings[0]}`).join('; ');
-  return `${c.leak(' LEAK ')} ${r.site} ${c.dim(`${r.fieldsTested.length} fields`)} ${top}${rows.length > 2 ? c.dim(` +${rows.length - 2}`) : ''}`;
+  return `${c.leak(' LEAK ')} ${r.site} ${c.dim(`${r.fieldsTested.length} field${r.fieldsTested.length === 1 ? "" : "s"}`)} ${top}${rows.length > 2 ? c.dim(` +${rows.length - 2}`) : ''}`;
 }

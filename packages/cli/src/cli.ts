@@ -22,7 +22,8 @@ ${c.bold('Options')}
   --ci                 Exit 1 if any third-party pre-submit leak is found
   --json               Print the JSON report to stdout instead of the box
   --anonymize          Replace site names with site-001, site-002, ... in reports
-  --wait <ms>          Wait after filling before judging (default 3000)
+  --wait <ms>          Minimum wait after filling (default 3000)
+  --max-wait <ms>      Keep waiting while third-party traffic continues, up to this (default 12000)
   --timeout <ms>       Navigation timeout (default 30000)
   --concurrency <n>    Sites in parallel in batch mode (default 2)
   --observe            Let leaking requests through instead of aborting them
@@ -47,6 +48,7 @@ interface Args {
   headed: boolean;
   observe: boolean;
   wait: number;
+  maxWait: number;
   timeout: number;
   concurrency: number;
   uaSuffix: string;
@@ -57,7 +59,7 @@ interface Args {
 export function parseArgs(argv: string[]): Args {
   const a: Args = {
     urls: [], ci: false, json: false, anonymize: false, headed: false, observe: false,
-    wait: 3000, timeout: 30_000, concurrency: 2, uaSuffix: `beforesubmit-audit/${VERSION}`, help: false, version: false,
+    wait: 3000, maxWait: 12_000, timeout: 30_000, concurrency: 2, uaSuffix: `beforesubmit-audit/${VERSION}`, help: false, version: false,
   };
   const num = (v: string | undefined, flag: string) => {
     const n = Number(v);
@@ -83,6 +85,7 @@ export function parseArgs(argv: string[]): Args {
       case '--headed': a.headed = true; break;
       case '--observe': a.observe = true; break;
       case '--wait': a.wait = num(next(), arg); break;
+      case '--max-wait': a.maxWait = num(next(), arg); break;
       case '--timeout': a.timeout = num(next(), arg); break;
       case '--concurrency': a.concurrency = Math.max(1, Math.floor(num(next(), arg))); break;
       case '--ua-suffix': a.uaSuffix = next(); break;
@@ -157,7 +160,7 @@ export async function main(argv: string[]): Promise<number> {
     return 2;
   }
 
-  const opts: AuditOptions = { waitMs: args.wait, timeoutMs: args.timeout, block: !args.observe, userAgentSuffix: args.uaSuffix };
+  const opts: AuditOptions = { waitMs: args.wait, maxWaitMs: Math.max(args.wait, args.maxWait), fieldWaitMs: 5000, timeoutMs: args.timeout, block: !args.observe, userAgentSuffix: args.uaSuffix };
   const batch = urls.length > 1;
   let browser: Browser;
   try {

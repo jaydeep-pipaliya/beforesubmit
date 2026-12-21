@@ -35,6 +35,25 @@ import { TAG, type FromPage, type ToPage } from './shared.js';
     setTimeout: w.setTimeout.bind(w),
   };
 
+  // Wrappers must look native: anti-bot and fingerprinting scripts compare
+  // Function.prototype.toString() and .length, and throw or misbehave when they differ.
+  const natives = new WeakMap<object, object>();
+  const nativeToString = Function.prototype.toString;
+  const disguise = <T extends object>(fake: T, real: object | undefined): T => {
+    if (!real) return fake;
+    natives.set(fake, real);
+    try {
+      Object.defineProperty(fake, 'length', { value: (real as { length: number }).length, configurable: true });
+      Object.defineProperty(fake, 'name', { value: (real as { name: string }).name, configurable: true });
+    } catch {
+      /* keep defaults */
+    }
+    return fake;
+  };
+  Function.prototype.toString = disguise({ toString(this: unknown) {
+    return nativeToString.call((typeof this === 'function' && natives.get(this)) || this);
+  } }.toString, nativeToString);
+
   const detector = new LeakDetector();
   const kinds = new WeakMap<Element, FieldType | null>();
   const seen = new Set<string>();
@@ -154,7 +173,7 @@ import { TAG, type FromPage, type ToPage } from './shared.js';
 
   const blockedResponse = () => new native.Response(null, { status: 204, statusText: 'Blocked by beforesubmit' });
 
-  w.fetch = function fetch(this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+  w.fetch = disguise({ fetch(this: unknown, input: RequestInfo | URL, init?: RequestInit) {
     try {
       const isRequest = input instanceof Request;
       const url = resolve(isRequest ? input.url : input instanceof URL ? input.href : input);
@@ -173,27 +192,38 @@ import { TAG, type FromPage, type ToPage } from './shared.js';
       /* never break the page */
     }
     return native.fetch.call(this, input, init);
-  } as typeof w.fetch;
+  } }.fetch as typeof w.fetch, native.fetch);
 
   const xhrUrls = new WeakMap<XMLHttpRequest, string>();
-  XMLHttpRequest.prototype.open = function open(this: XMLHttpRequest, ...args: unknown[]) {
+  XMLHttpRequest.prototype.open = disguise({ open(this: XMLHttpRequest, ...args: unknown[]) {
     xhrUrls.set(this, resolve(args[1]));
     return (native.xhrOpen as (...a: unknown[]) => void).apply(this, args);
-  } as typeof XMLHttpRequest.prototype.open;
+  } }.open as typeof XMLHttpRequest.prototype.open, native.xhrOpen);
 
-  XMLHttpRequest.prototype.send = function send(this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
+  XMLHttpRequest.prototype.send = disguise({ send(this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
     const url = xhrUrls.get(this);
     if (url && verdict(url, body, 'xhr')) {
+      // Answer with an empty 204 instead of an error: error paths make pages throw and
+      // make error trackers record the blocked URL (with the PII in it) as a breadcrumb.
       native.setTimeout(() => {
-        this.dispatchEvent(new ProgressEvent('error'));
-        this.dispatchEvent(new ProgressEvent('loadend'));
+        const empty = this.responseType === '' || this.responseType === 'text' ? '' : null;
+        for (const [k, v] of [['readyState', 4], ['status', 204], ['statusText', 'No Content'], ['response', empty], ['responseText', ''], ['responseURL', url]] as const) {
+          try {
+            Object.defineProperty(this, k, { configurable: true, get: () => v });
+          } catch {
+            /* non-configurable in this engine; events still fire */
+          }
+        }
+        for (const type of ['readystatechange', 'load', 'loadend']) {
+          this.dispatchEvent(type === 'readystatechange' ? new Event(type) : new ProgressEvent(type));
+        }
       }, 0);
       return;
     }
     return native.xhrSend.call(this, body);
-  };
+  } }.send, native.xhrSend);
 
-  Navigator.prototype.sendBeacon = function sendBeacon(this: Navigator, url: string | URL, data?: BodyInit | null) {
+  Navigator.prototype.sendBeacon = disguise({ sendBeacon(this: Navigator, url: string | URL, data?: BodyInit | null) {
     const abs = resolve(url);
     try {
       // Blob bodies cannot be read synchronously. Report success to the page, read
@@ -209,7 +239,7 @@ import { TAG, type FromPage, type ToPage } from './shared.js';
       /* fall through */
     }
     return native.beacon.call(this, url, data);
-  };
+  } }.sendBeacon, native.beacon);
 
   const srcHooks: Array<[typeof HTMLElement, PropertyDescriptor | undefined, Transport]> = [
     [HTMLImageElement, native.srcDesc.image, 'image'],
@@ -218,52 +248,52 @@ import { TAG, type FromPage, type ToPage } from './shared.js';
   ];
   for (const [Ctor, desc, transport] of srcHooks) {
     if (!desc?.set) continue;
-    const set = desc.set;
+    const set_ = desc.set;
     Object.defineProperty(Ctor.prototype, 'src', {
       ...desc,
-      set(this: HTMLElement, v: unknown) {
+      set: disguise({ set(this: HTMLElement, v: unknown) {
         if (verdict(resolve(v), undefined, transport)) return;
-        set.call(this, v);
-      },
+        set_.call(this, v);
+      } }.set, set_),
     });
   }
 
   const transportOf = (el: Element): Transport | null =>
     el instanceof HTMLImageElement ? 'image' : el instanceof HTMLScriptElement ? 'script' : el instanceof HTMLIFrameElement ? 'iframe' : null;
 
-  Element.prototype.setAttribute = function setAttribute(this: Element, name: string, value: string) {
+  Element.prototype.setAttribute = disguise({ setAttribute(this: Element, name: string, value: string) {
     if (typeof name === 'string' && name.toLowerCase() === 'src') {
       const t = transportOf(this);
       if (t && verdict(resolve(value), undefined, t)) return;
     }
     return native.setAttribute.call(this, name, value);
-  };
+  } }.setAttribute, native.setAttribute);
 
-  WebSocket.prototype.send = function send(this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) {
+  WebSocket.prototype.send = disguise({ send(this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) {
     if (typeof data === 'string' || data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
       if (verdict(this.url, data, 'websocket')) return;
     }
     return native.wsSend.call(this, data);
-  };
+  } }.send, native.wsSend);
 
-  History.prototype.pushState = function pushState(this: History, ...args: Parameters<History['pushState']>) {
+  History.prototype.pushState = disguise({ pushState(this: History, ...args: Parameters<History['pushState']>) {
     const r = native.pushState.apply(this, args);
     scheduleSideChecks();
     return r;
-  };
-  History.prototype.replaceState = function replaceState(this: History, ...args: Parameters<History['replaceState']>) {
+  } }.pushState, native.pushState);
+  History.prototype.replaceState = disguise({ replaceState(this: History, ...args: Parameters<History['replaceState']>) {
     const r = native.replaceState.apply(this, args);
     scheduleSideChecks();
     return r;
-  };
+  } }.replaceState, native.replaceState);
   if (native.titleDesc?.set) {
-    const set = native.titleDesc.set;
+    const setTitle = native.titleDesc.set;
     Object.defineProperty(Document.prototype, 'title', {
       ...native.titleDesc,
-      set(this: Document, v: string) {
-        set.call(this, v);
+      set: disguise({ set(this: Document, v: string) {
+        setTitle.call(this, v);
         scheduleSideChecks();
-      },
+      } }.set, setTitle),
     });
   }
 

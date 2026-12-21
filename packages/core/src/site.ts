@@ -32,6 +32,11 @@ const VENDORS: Record<string, string[]> = {
   LogRocket: ['logrocket.io', 'logrocket.com', 'lr-ingest.io', 'lr-ingest.com'],
   Mouseflow: ['mouseflow.com'],
   'Crazy Egg': ['crazyegg.com'],
+  Bugsnag: ['bugsnag.com'],
+  Sentry: ['sentry.io', 'sentry-cdn.com'],
+  'Datadog RUM': ['datadoghq.com', 'datadoghq.eu', 'browser-intake-datadoghq.com'],
+  'New Relic': ['nr-data.net', 'newrelic.com'],
+  Rollbar: ['rollbar.com'],
   'Yahoo / Taboola': ['yahoo.com', 'taboola.com'],
   Outbrain: ['outbrain.com'],
 };

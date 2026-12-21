@@ -9,7 +9,7 @@ import {
   type MatchKind,
   type Transport,
 } from '@beforesubmit/core';
-import type { Browser, Request, Route } from 'playwright-core';
+import type { Browser, ElementHandle, Page, Request, Route } from 'playwright-core';
 import { syntheticValue } from './synthetic.js';
 
 // HARD INVARIANT: an audit never submits anything. This module must never click,
@@ -48,6 +48,8 @@ export interface AuditResult {
 
 export interface AuditOptions {
   waitMs: number;
+  maxWaitMs: number;
+  fieldWaitMs: number;
   timeoutMs: number;
   block: boolean;
   userAgentSuffix?: string;
@@ -93,6 +95,29 @@ const PROBE = (el: Element): Probe => {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const QUIET_MS = 1500;
+
+interface Target {
+  handle: ElementHandle<Node>;
+  probe: Probe;
+  field: FieldType;
+}
+
+/** Visible, editable inputs the classifier recognizes. Polls briefly because SPAs render forms late. */
+async function findFields(page: Page, waitMs: number): Promise<Target[]> {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const out: Target[] = [];
+    for (const handle of await page.locator('input, textarea').elementHandles()) {
+      const probe = await handle.evaluate(PROBE).catch(() => null);
+      if (!probe?.visible || !probe.editable) continue;
+      const field = classifyField(probe);
+      if (field) out.push({ handle, probe, field });
+    }
+    if (out.length || Date.now() >= deadline) return out;
+    await sleep(500);
+  }
+}
 
 export async function auditUrl(browser: Browser, url: string, opts: AuditOptions): Promise<AuditResult> {
   const started = Date.now();
@@ -102,6 +127,7 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
   const fieldsTested: FieldType[] = [];
   let pageUrl = url;
   let requests = 0;
+  let lastThirdParty = 0;
 
   const baseUa = opts.userAgentSuffix ? await defaultUserAgent(browser) : undefined;
   const context = await browser.newContext({
@@ -117,6 +143,7 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
     if (!isThirdParty(pageUrl, target)) return false;
     const host = parseUrl(target)?.hostname ?? '';
     thirdPartyHosts.add(host);
+    lastThirdParty = Date.now();
     if (detector.fieldCount === 0) return false;
     const body = req.postDataBuffer() ?? undefined;
     const ins = detector.inspect(pageUrl, { url: target, body });
@@ -161,12 +188,8 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
     pageUrl = page.url();
 
-    const handles = await page.locator('input, textarea').elementHandles();
-    for (const [i, handle] of handles.entries()) {
-      const probe = await handle.evaluate(PROBE).catch(() => null);
-      if (!probe?.visible || !probe.editable) continue;
-      const field = classifyField(probe);
-      if (!field) continue;
+    const targets = await findFields(page, opts.fieldWaitMs);
+    for (const [i, { handle, probe, field }] of targets.entries()) {
       const value = syntheticValue(field, probe);
       if (!value) continue;
       // Index first, so requests fired synchronously by input handlers are already matched.
@@ -193,7 +216,11 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
       await sleep(150);
     }
 
+    // Pixels often batch or debounce. Wait at least waitMs, then until third-party
+    // traffic has been quiet for QUIET_MS, capped at maxWaitMs.
+    const filledAt = Date.now();
     await sleep(opts.waitMs);
+    while (Date.now() - filledAt < opts.maxWaitMs && Date.now() - lastThirdParty < QUIET_MS) await sleep(250);
 
     for (const [text, transport] of [[await page.title().catch(() => ''), 'title'], [page.url(), 'url']] as const) {
       for (const h of detector.inspectExposure(pageUrl, text, transport).hits) {
