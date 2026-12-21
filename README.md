@@ -36,7 +36,7 @@ npx beforesubmit audit https://example.com/signup
 
 You type your SSN into a bank application. You haven't clicked anything yet. A pixel on the page hashes it and ships it to an ad network the moment you tab to the next field.
 
-That's not hypothetical. In December 2026 an investigation by Melurna, reported by TechCrunch, found 8 US banks and credit unions sending hashed applicant data (SSNs, driver's license numbers, emails, phone numbers) to Reddit and X pixels before the form was submitted. At first, only one bank removed the code.
+That's not hypothetical. In December 2026, [researchers at Melurna](https://www.melurna.com/research/psa-online-forms-can-collect-your-data-even-if-you-never-hit-submit/) found 8 US banks and credit unions sending hashed applicant data (SSNs, driver's license numbers, emails, phone numbers) to Reddit and X tracking pixels while people were still typing, including on applications that were never submitted. [TechCrunch confirmed one case](https://techcrunch.com/2026/12/03/us-banks-are-sharing-social-security-numbers-with-advertising-giants-reddit-and-x/) by typing a dummy SSN and matching its hash to what was sent to X. Only one bank said it paused the practice.
 
 "Hashed" doesn't mean private. There are only a billion possible SSNs; a laptop can SHA-256 all of them in about a minute. Hashed emails and phone numbers exist so ad platforms can match them to real accounts.
 

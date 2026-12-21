@@ -167,7 +167,7 @@ Follow-up post with the study:
 ## 5. Launch day checklist
 
 - [x] Replace `OWNER` in README links, CLI help and this file.
-- [ ] Add links to the original investigation and TechCrunch article in the README.
+- [x] Add links to the original investigation and TechCrunch article in the README.
 - [ ] Publish `beforesubmit` to npm (`pnpm --filter ./packages/cli publish --access public`) and test `npx beforesubmit audit` on a clean machine.
 - [ ] Create a GitHub Release with `beforesubmit-chrome.zip` and `beforesubmit-firefox.zip` from CI artifacts.
 - [ ] Submit to the Chrome Web Store and Firefox AMO (review takes days; the Releases zip works meanwhile).
