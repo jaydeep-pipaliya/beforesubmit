@@ -1,0 +1,37 @@
+# Copy this file into your own repo as .github/workflows/beforesubmit.yml.
+# It starts your app, fills your forms with synthetic data (never submits),
+# and fails the PR if anything you type reaches a third party before Submit.
+name: beforesubmit
+on:
+  workflow_dispatch:
+  # pull_request:
+
+jobs:
+  pre-submit-leaks:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Start app
+        run: npm start &
+      - run: npx --yes wait-on "$APP_URL" --timeout 120000
+      - run: npx --yes playwright install --with-deps chromium
+      - name: Audit signup, checkout and quote forms
+        run: |
+          npx --yes beforesubmit audit \
+            "$APP_URL/signup" "$APP_URL/checkout" "$APP_URL/quote" \
+            --ci --md beforesubmit.md --out beforesubmit.json
+      - name: Add report to job summary
+        if: always()
+        run: test -f beforesubmit.md && cat beforesubmit.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beforesubmit-report
+          path: beforesubmit.*

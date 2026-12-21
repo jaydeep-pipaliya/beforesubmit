@@ -1,0 +1,27 @@
+{
+  "name": "beforesubmit-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck && tsc -p e2e/tsconfig.json --noEmit",
+    "test": "pnpm -r run test",
+    "e2e": "pnpm build && playwright test -c e2e/playwright.config.ts",
+    "demo": "node demo/server.mjs",
+    "demo:record": "pnpm --filter ./packages/extension run build && node scripts/record-demo.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm e2e"
+  },
+  "devDependencies": {
+    "@beforesubmit/core": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@types/chrome": "^0.1.0",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

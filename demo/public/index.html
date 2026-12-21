@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open an account · Example Federal (demo)</title>
+<script src="__TRACKER__/pixel.js" async></script>
+<style>
+  :root { --navy: #0b2545; --ink: #13293d; --muted: #5b6b7c; --line: #d8dee6; --accent: #1b6ef3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #f3f5f8; }
+  header { background: var(--navy); color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 12px; }
+  header strong { font-size: 18px; letter-spacing: .2px; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 99px; background: #ffd166; color: #3b2a00; }
+  main { max-width: 560px; margin: 40px auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 32px 36px; box-shadow: 0 8px 30px rgba(11, 37, 69, .06); }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  p.lead { margin: 0 0 24px; color: var(--muted); }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
+  input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  button { margin-top: 26px; width: 100%; padding: 13px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: 600 16px/1 inherit; cursor: pointer; }
+  .note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+  #status { margin-top: 12px; text-align: center; font-weight: 600; color: #0a7d32; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<header><strong>Example Federal</strong><span class="pill">DEMO · NOT A REAL BANK</span></header>
+<main>
+  <h1>Open a checking account</h1>
+  <p class="lead">Takes about 3 minutes. Nothing is sent until you click Continue.</p>
+  <form id="apply" autocomplete="off">
+    <label for="name">Full name</label>
+    <input id="name" name="fullName" autocomplete="name">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email">
+    <div class="row">
+      <div>
+        <label for="phone">Mobile phone</label>
+        <input id="phone" name="phone" type="tel">
+      </div>
+      <div>
+        <label for="dob">Date of birth</label>
+        <input id="dob" name="dob" placeholder="MM/DD/YYYY">
+      </div>
+    </div>
+    <label for="ssn">Social Security number</label>
+    <input id="ssn" name="ssn" inputmode="numeric" placeholder="123-45-6789">
+    <button type="submit">Continue</button>
+    <div id="status" role="status"></div>
+    <p class="note">This page is a local demo. Its "tracker" runs on a separate local site.</p>
+  </form>
+</main>
+<script>
+  const form = document.getElementById('apply');
+  form.addEventListener('focusout', (e) => {
+    if (!e.target.name || !e.target.value) return;
+    const draft = { field: e.target.name, email: form.email.value, phone: form.phone.value };
+    fetch('/api/autosave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(draft) }).catch(() => {});
+    fetch(`http://api.${location.host}/v1/draft`, { method: 'POST', body: JSON.stringify(draft) }).catch(() => {});
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    fetch('/api/submit', { method: 'POST', body: new FormData(form) }).catch(() => {});
+    document.getElementById('status').textContent = 'Submitted (demo only, nothing was stored).';
+  });
+</script>
+</body>
+</html>

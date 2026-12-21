@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>beforesubmit</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-32.png" alt="" width="20" height="20">
+    <strong>beforesubmit</strong>
+    <span id="site" class="site"></span>
+  </header>
+
+  <section class="stat">
+    <span id="count" class="count">0</span>
+    <span id="count-label" class="count-label">leaks caught on this tab</span>
+  </section>
+
+  <section class="controls">
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="mode-block" type="button">Block</button>
+      <button id="mode-observe" type="button">Observe only</button>
+    </div>
+    <label class="toggle"><input id="allow" type="checkbox"> Allowlist this site (never block)</label>
+  </section>
+
+  <ul id="findings" class="findings"></ul>
+
+  <section class="row">
+    <button id="export" type="button" class="primary">Export evidence (JSON)</button>
+    <button id="clear" type="button">Clear</button>
+  </section>
+
+  <footer>
+    <span>Report a site:</span>
+    <nav id="links"></nav>
+    <p>Nothing you type is stored. Server-side sharing happens off-browser and is out of scope.</p>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

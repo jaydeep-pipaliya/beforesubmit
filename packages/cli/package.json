@@ -1,0 +1,51 @@
+{
+  "name": "beforesubmit",
+  "version": "0.1.0",
+  "description": "Audit any form for PII sent to ad pixels before Submit. npx beforesubmit audit <url>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "beforesubmit": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "privacy",
+    "pixel",
+    "pii",
+    "tracking",
+    "audit",
+    "meta-pixel",
+    "playwright",
+    "security"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "playwright-core": "^1.63.0",
+    "tldts": "^7.6.10"
+  },
+  "devDependencies": {
+    "@beforesubmit/core": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaydeep-pipaliya/beforesubmit.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/jaydeep-pipaliya/beforesubmit#readme",
+  "bugs": {
+    "url": "https://github.com/jaydeep-pipaliya/beforesubmit/issues"
+  }
+}
