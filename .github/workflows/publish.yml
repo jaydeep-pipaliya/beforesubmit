@@ -12,7 +12,7 @@ jobs:
   npm:
     runs-on: ubuntu-latest
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -25,8 +25,10 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - name: Publish beforesubmit to npm
-        if: ${{ env.NODE_AUTH_TOKEN != '' }}
+        if: env.HAS_NPM_TOKEN == 'true'
         run: pnpm --filter ./packages/cli publish --access public --no-git-checks --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Explain missing token
-        if: ${{ env.NODE_AUTH_TOKEN == '' }}
-        run: echo "::warning::NPM_TOKEN secret is not set; skipped npm publish. Add an npm automation token as the NPM_TOKEN repo secret."
+        if: env.HAS_NPM_TOKEN != 'true'
+        run: echo "::warning::NPM_TOKEN secret is not set; skipped npm publish. Add an npm automation token as the NPM_TOKEN repo secret and re-run this workflow."
