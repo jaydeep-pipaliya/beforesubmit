@@ -168,9 +168,9 @@ Follow-up post with the study:
 
 - [x] Replace `OWNER` in README links, CLI help and this file.
 - [x] Add links to the original investigation and TechCrunch article in the README.
-- [ ] Publish `beforesubmit` to npm (`pnpm --filter ./packages/cli publish --access public`) and test `npx beforesubmit audit` on a clean machine.
-- [ ] Create a GitHub Release with `beforesubmit-chrome.zip` and `beforesubmit-firefox.zip` from CI artifacts.
+- [ ] Publish `beforesubmit` to npm: add an npm automation token as the `NPM_TOKEN` repo secret, then re-run the `publish` workflow (or `npm login` and `pnpm --filter ./packages/cli publish --access public`). Test `npx beforesubmit audit` on a clean machine.
+- [x] Create a GitHub Release with `beforesubmit-chrome.zip` and `beforesubmit-firefox.zip` (v0.1.0).
 - [ ] Submit to the Chrome Web Store and Firefox AMO (review takes days; the Releases zip works meanwhile).
-- [ ] Pin an issue: "Report a false positive", with a template asking for the redacted evidence JSON only.
-- [ ] Repo topics: `privacy`, `tracking`, `pixel`, `pii`, `browser-extension`, `playwright`, `security`.
+- [x] Issue templates for false positives and missed leaks (redacted evidence only).
+- [x] Repo topics: `privacy`, `tracking`, `pixel`, `pii`, `browser-extension`, `playwright`, `security`.
 - [ ] Post Show HN on a weekday morning US Eastern. Be in the thread for the first 3 hours.

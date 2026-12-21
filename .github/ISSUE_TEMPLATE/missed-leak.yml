@@ -1,0 +1,25 @@
+name: Missed leak
+description: A page sent typed data to a third party and beforesubmit didn't catch it
+labels: [missed-leak]
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic values only (for example test-audit@example.invalid, SSN 900-01-0001). Never post real personal data.
+  - type: input
+    id: site
+    attributes:
+      label: Page
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What left the browser
+      description: Destination host, transport (fetch, beacon, pixel...), and the encoding if you know it (SHA-256, Base64, a custom salt...)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The output of `npx beforesubmit audit <url> --headed` helps a lot

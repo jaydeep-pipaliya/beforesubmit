@@ -1,0 +1,32 @@
+name: False positive
+description: beforesubmit flagged a request that didn't carry anything you typed
+labels: [false-positive]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        False positives are the most important bugs we have. Thanks for reporting.
+        **Never paste anything you typed, real hashes, or request bodies here.** The redacted evidence JSON is safe to share.
+  - type: input
+    id: site
+    attributes:
+      label: Page
+      description: The page URL (or just its domain if you prefer)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted evidence
+      description: Banner → Export Evidence (JSON), or the CLI's --out report entry for this site
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why do you think it's wrong?
+  - type: input
+    id: version
+    attributes:
+      label: Browser and beforesubmit version
