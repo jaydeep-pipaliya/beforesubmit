@@ -59,7 +59,7 @@ $ npx beforesubmit-cli audit http://bank.localhost:4173/
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
 
-That's the bundled [demo](#try-it-in-30-seconds). Known vendors show by name (`Meta Pixel`, `X / Twitter Pixel`, `Reddit Pixel`, `TikTok Pixel`, ...). Unknown third parties still get flagged by hostname.
+That's the bundled [demo](#try-it-in-30-seconds). Known vendors show by name (`Meta Pixel`, `X / Twitter Pixel`, `Reddit Pixel`, `TikTok Pixel`, `OpenAI Ads Pixel`, ...). Unknown third parties still get flagged by hostname.
 
 It also catches the second-order leak nobody looks for: error trackers like Bugsnag and Sentry log every network request as a "breadcrumb", so the pixel URL with your hashed email inside rides along in the next error report.
 
@@ -182,7 +182,8 @@ This is the method behind the beforesubmit launch study ([link coming](#)). Anyo
 3. Recognized fields get synthetic values that are reserved or invalid by design: `.invalid` email domain (RFC 2606), `555-01xx` fictional phone range, never-issued `9xx-01` SSN, a public payment test card.
 4. `input`, `change` and `blur` fire per field, then the page gets 3 seconds. Submit is never clicked, Enter is never pressed, programmatic submission is disabled.
 5. Every request leaving the page's registrable domain (eTLD+1, public suffix list including private suffixes) is checked for the synthetic values across 9 encodings and the normalizations ad pixels use. Same-site subdomains are first-party and excluded.
-6. A site counts as leaking if at least one synthetic value reaches a third party before submission. Reports give per-site results plus counts by recipient, field, encoding and transport.
+6. Sites that refuse automated browsers (HTTP 403/429 or a bot-challenge page) are reported as **not testable**, not as passing, and are left out of the leak rate. The audit never tries to get around bot protection.
+7. A site counts as leaking if at least one synthetic value reaches a third party before submission. Reports give per-site results plus counts by recipient, field, encoding and transport.
 
 ## Repo layout
 

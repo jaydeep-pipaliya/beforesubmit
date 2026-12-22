@@ -14,6 +14,7 @@ const VENDORS: Record<string, string[]> = {
   'Microsoft Clarity': ['clarity.ms'],
   'Snap Pixel': ['snapchat.com', 'sc-static.net'],
   'Pinterest Tag': ['pinterest.com', 'pinimg.com'],
+  'OpenAI Ads Pixel': ['bzr.openai.com', 'bzrcdn.openai.com'],
   Acoustic: ['goacoustic.com', 'brilliantcollector.com'],
   HubSpot: [
     'hubspot.com', 'hs-analytics.net', 'hs-scripts.com', 'hsforms.com', 'hsforms.net',

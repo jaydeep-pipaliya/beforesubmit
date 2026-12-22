@@ -182,6 +182,8 @@ describe('first-party vs third-party (eTLD+1)', () => {
     expect(vendorFor('alb.reddit.com')).toBe('Reddit Pixel');
     expect(vendorFor('analytics.tiktok.com')).toBe('TikTok Pixel');
     expect(vendorFor('x.com.evil.net')).toBeUndefined();
+    expect(vendorFor('bzr.openai.com')).toBe('OpenAI Ads Pixel');
+    expect(vendorFor('api.openai.com')).toBeUndefined();
     const unknown = d.inspect(PAGE, { url: 'https://collector.unknown-tracker.io/c', body });
     expect(unknown.vendorName).toBeUndefined();
     expect(unknown.hits.length).toBeGreaterThan(0);

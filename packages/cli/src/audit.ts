@@ -39,7 +39,11 @@ export interface AuditResult {
   site: string;
   ok: boolean;
   error?: string;
+  /** Set when the site refused the automated browser (bot protection). We never try to get around it. */
+  blockedBy?: string;
   fieldsTested: FieldType[];
+  /** Attributes/labels of visible inputs the classifier did not recognize. Never values. */
+  unrecognizedFields?: string[];
   leaks: Leak[];
   thirdPartyHosts: string[];
   requests: number;
@@ -103,18 +107,38 @@ interface Target {
   field: FieldType;
 }
 
+const CHALLENGE = /just a moment|attention required|access denied|verify (it['’]?s|that) (you|you are human)|are you (a )?(robot|human)|security (check|verification)|captcha|pardon our interruption|request blocked|bot (detection|protection)/i;
+
+/** Recognizes bot walls (Cloudflare, Akamai, PerimeterX, DataDome...) by status code and challenge page title. */
+export function botWall(status: number, title: string): string | undefined {
+  if (CHALLENGE.test(title)) return status ? `HTTP ${status}, "${title.slice(0, 40)}"` : `"${title.slice(0, 40)}"`;
+  if (status === 403 || status === 429) return `HTTP ${status}`;
+  return undefined;
+}
+
+const SKIP_TYPES = new Set(['hidden', 'checkbox', 'radio', 'submit', 'button', 'reset', 'image', 'file', 'range', 'color', 'search']);
+
 /** Visible, editable inputs the classifier recognizes. Polls briefly because SPAs render forms late. */
-async function findFields(page: Page, waitMs: number): Promise<Target[]> {
+async function findFields(page: Page, waitMs: number): Promise<{ targets: Target[]; unrecognized: string[] }> {
   const deadline = Date.now() + waitMs;
   for (;;) {
-    const out: Target[] = [];
+    const targets: Target[] = [];
+    const unrecognized: string[] = [];
     for (const handle of await page.locator('input, textarea').elementHandles()) {
       const probe = await handle.evaluate(PROBE).catch(() => null);
       if (!probe?.visible || !probe.editable) continue;
       const field = classifyField(probe);
-      if (field) out.push({ handle, probe, field });
+      if (field) targets.push({ handle, probe, field });
+      else if (!SKIP_TYPES.has((probe.type ?? 'text').toLowerCase())) {
+        const hint = [probe.type, probe.name, probe.id, probe.autocomplete, probe.placeholder, probe.ariaLabel, probe.label]
+          .filter(Boolean)
+          .join(' | ')
+          .replace(/\s+/g, ' ')
+          .slice(0, 120);
+        unrecognized.push(hint);
+      }
     }
-    if (out.length || Date.now() >= deadline) return out;
+    if (targets.length || Date.now() >= deadline) return { targets, unrecognized };
     await sleep(500);
   }
 }
@@ -128,6 +152,7 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
   let pageUrl = url;
   let requests = 0;
   let lastThirdParty = 0;
+  let unrecognized: string[] = [];
 
   const baseUa = opts.userAgentSuffix ? await defaultUserAgent(browser) : undefined;
   const context = await browser.newContext({
@@ -183,13 +208,33 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
   const page = await context.newPage();
   page.setDefaultTimeout(opts.timeoutMs);
   try {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: opts.timeoutMs });
+    const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: opts.timeoutMs });
     pageUrl = page.url();
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
     pageUrl = page.url();
 
-    const targets = await findFields(page, opts.fieldWaitMs);
-    for (const [i, { handle, probe, field }] of targets.entries()) {
+    const status = response?.status() ?? 0;
+    const title = await page.title().catch(() => '');
+    const blockedBy = botWall(status, title);
+    if (blockedBy || status >= 400) {
+      return {
+        url,
+        finalUrl: page.url(),
+        site: siteOf(parseUrl(page.url())?.hostname ?? ''),
+        ok: false,
+        error: blockedBy ? `site blocked automated browsers (${blockedBy})` : `HTTP ${status}`,
+        ...(blockedBy ? { blockedBy } : {}),
+        fieldsTested,
+        leaks: [],
+        thirdPartyHosts: [...thirdPartyHosts].sort(),
+        requests,
+        durationMs: Date.now() - started,
+      };
+    }
+
+    const found = await findFields(page, opts.fieldWaitMs);
+    unrecognized = found.unrecognized;
+    for (const [i, { handle, probe, field }] of found.targets.entries()) {
       const value = syntheticValue(field, probe);
       if (!value) continue;
       // Index first, so requests fired synchronously by input handlers are already matched.
@@ -241,6 +286,7 @@ export async function auditUrl(browser: Browser, url: string, opts: AuditOptions
       site: siteOf(parseUrl(page.url())?.hostname ?? ''),
       ok: true,
       fieldsTested,
+      ...(unrecognized.length ? { unrecognizedFields: unrecognized } : {}),
       leaks: [...leaks.values()],
       thirdPartyHosts: [...thirdPartyHosts].sort(),
       requests,

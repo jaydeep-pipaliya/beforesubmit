@@ -1,6 +1,6 @@
 {
   "name": "beforesubmit-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Audit any form for PII sent to ad pixels before Submit. npx beforesubmit-cli audit <url>",
   "license": "MIT",
   "type": "module",

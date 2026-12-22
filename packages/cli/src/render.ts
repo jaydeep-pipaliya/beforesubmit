@@ -61,7 +61,10 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
 
   const leaks = r.leaks.filter((l) => l.transport !== 'title' && l.transport !== 'url');
   const rows = groupLeaks(r.leaks);
-  if (!r.ok) {
+  if (r.blockedBy) {
+    line(fit(`The site refused automated browsers (${r.blockedBy}).`, inner));
+    line(c.dim(fit("We don't get around bot protection. Test it in a normal browser with the extension.", inner)));
+  } else if (!r.ok) {
     line(c.red(fit(`Could not finish: ${r.error ?? 'unknown error'}`, inner)));
   } else if (r.fieldsTested.length === 0) {
     line(c.dim(fit('No visible PII fields to test on this page. Point it at the form URL.', inner)));
@@ -80,7 +83,9 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
   line();
 
   const hosts = new Set(leaks.map((l) => l.targetHost)).size;
-  const verdict = !r.ok
+  const verdict = r.blockedBy
+    ? `${c.skip(' BLOCKED ')} ${c.dim('not testable here · Submit never clicked')}`
+    : !r.ok
     ? `${c.error(' ERROR ')} ${c.dim('audit did not complete')}`
     : r.fieldsTested.length === 0
       ? `${c.skip(' NO FIELDS ')} ${c.dim('nothing to test · Submit never clicked')}`
@@ -93,6 +98,7 @@ export function renderBox(r: AuditResult, width = Math.min(process.stdout.column
 }
 
 export function renderOneLine(r: AuditResult): string {
+  if (r.blockedBy) return `${c.skip(' BLKD ')} ${r.site} ${c.dim('bot protection, not testable')}`;
   if (!r.ok) return `${c.error(' ERR  ')} ${r.url} ${c.dim(r.error ?? '')}`;
   const rows = groupLeaks(r.leaks);
   if (!r.fieldsTested.length && !rows.length) return `${c.skip(' SKIP ')} ${r.site} ${c.dim('no PII fields found')}`;

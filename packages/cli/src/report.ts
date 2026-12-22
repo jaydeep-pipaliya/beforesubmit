@@ -8,11 +8,13 @@ export const METHODOLOGY = [
   'Every request is checked against the synthetic values in plain text, URL-encoded, Base64, SHA-256, SHA-1 and MD5 (hex and Base64), with the normalizations ad pixels use.',
   'Only requests leaving the page\'s registrable domain (eTLD+1) count as leaks. Same-site subdomains are first-party.',
   'Leaking requests are aborted by default, so synthetic data does not reach the vendor.',
+  'Sites that refuse automated browsers (HTTP 403/429 or a bot-challenge page) are reported as not testable. The audit never tries to get around bot protection.',
   'Out of scope: server-side forwarding (e.g. Conversions API), multi-step forms behind a Continue button, fields inside cross-origin iframes, and anything after submission.',
 ];
 
 export interface Summary {
   sitesTotal: number;
+  sitesBlocked: number;
   sitesLoaded: number;
   sitesWithFields: number;
   sitesLeaking: number;
@@ -37,6 +39,7 @@ export function summarize(results: AuditResult[]): Summary {
   const leaking = withFields.filter((r) => requestLeaks(r).length > 0);
   return {
     sitesTotal: results.length,
+    sitesBlocked: results.filter((r) => r.blockedBy).length,
     sitesLoaded: loaded.length,
     sitesWithFields: withFields.length,
     sitesLeaking: leaking.length,
@@ -52,8 +55,9 @@ export function anonymize(results: AuditResult[]): AuditResult[] {
   const width = String(results.length).length;
   return results.map((r, i) => {
     const label = `site-${String(i + 1).padStart(Math.max(3, width), '0')}`;
+    const { unrecognizedFields: _drop, ...rest } = r;
     return {
-      ...r,
+      ...rest,
       url: label,
       finalUrl: label,
       site: label,
@@ -94,6 +98,7 @@ export function toMarkdown(results: AuditResult[], meta: { version: string; gene
     '| Metric | Value |',
     '| --- | ---: |',
     `| Sites audited | ${s.sitesTotal} |`,
+    `| Refused automated browsers (not testable) | ${s.sitesBlocked} |`,
     `| Loaded successfully | ${s.sitesLoaded} |`,
     `| Had fillable PII fields | ${s.sitesWithFields} |`,
     `| **Sent typed data to a third party before Submit** | **${s.sitesLeaking} (${pct(s.sitesLeaking, s.sitesWithFields)})** |`,
@@ -108,7 +113,7 @@ export function toMarkdown(results: AuditResult[], meta: { version: string; gene
     '| --- | ---: | --- | --- | --- |',
     ...results.map((r) => {
       const leaks = requestLeaks(r);
-      const result = !r.ok ? 'error' : leaks.length ? '**LEAK**' : r.fieldsTested.length ? 'pass' : 'no fields';
+      const result = r.blockedBy ? 'blocked (bot protection)' : !r.ok ? 'error' : leaks.length ? '**LEAK**' : r.fieldsTested.length ? 'pass' : 'no fields';
       const who = [...new Set(leaks.map((l) => l.vendorName ?? l.targetHost))].join(', ');
       const what = [...new Set(leaks.map((l) => FIELD_LABELS[l.fieldType]))].join(', ');
       return `| ${r.site || r.url} | ${r.fieldsTested.length} | ${result} | ${who} | ${what} |`;

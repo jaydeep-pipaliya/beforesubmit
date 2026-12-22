@@ -93,3 +93,19 @@ describe('pages without fields', () => {
     expect(renderOneLine(none)).toContain('SKIP');
   });
 });
+
+describe('bot walls', () => {
+  it('are recognized and never counted as tested', async () => {
+    const { botWall } = await import('../src/audit.js');
+    expect(botWall(403, 'Just a moment...')).toContain('HTTP 403');
+    expect(botWall(200, 'Verify it’s you — Airtable')).toBeDefined();
+    expect(botWall(200, "Verify it's you")).toBeDefined();
+    expect(botWall(200, 'Access Denied')).toBeDefined();
+    expect(botWall(429, 'Too many')).toBe('HTTP 429');
+    expect(botWall(200, 'Open a checking account')).toBeUndefined();
+    const blocked: AuditResult = { ...clean, ok: false, blockedBy: 'HTTP 403', fieldsTested: [] };
+    expect(renderBox(blocked, 78)).toContain('BLOCKED');
+    expect(renderOneLine(blocked)).toContain('BLKD');
+    expect(summarize([leaky, blocked])).toMatchObject({ sitesBlocked: 1, sitesLoaded: 1, sitesWithFields: 1 });
+  });
+});
