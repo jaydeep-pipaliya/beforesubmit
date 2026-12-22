@@ -13,7 +13,8 @@
     "e2e": "pnpm build && playwright test -c e2e/playwright.config.ts",
     "demo": "node demo/server.mjs",
     "demo:record": "pnpm --filter ./packages/extension run build && node scripts/record-demo.mjs",
-    "check": "pnpm typecheck && pnpm test && pnpm e2e"
+    "check": "pnpm typecheck && pnpm test && pnpm e2e",
+    "store:assets": "node scripts/store-assets.mjs"
   },
   "devDependencies": {
     "@beforesubmit/core": "workspace:*",

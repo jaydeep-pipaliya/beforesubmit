@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>beforesubmit privacy policy</title>
+<style>
+  body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #13293d; background: #fff; }
+  main { max-width: 720px; margin: 48px auto; padding: 0 22px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  .muted { color: #5b6b7c; }
+  code { background: #f0f3f6; padding: 1px 5px; border-radius: 4px; font-size: 15px; }
+  a { color: #1b6ef3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="muted">beforesubmit browser extension · Last updated December 22, 2026</p>
+
+  <p><strong>Short version: beforesubmit does not collect, transmit, sell or share any of your data. It has no servers. Everything happens in your browser.</strong></p>
+
+  <h2>What the extension does</h2>
+  <p>beforesubmit watches requests that a web page tries to send to other websites while you are filling in a form. When a request carries something you typed (plain, encoded or hashed), it blocks the request and shows a banner naming the recipient.</p>
+
+  <h2>What it reads</h2>
+  <p>To recognize your own input inside outgoing requests, the extension reads the values of form fields on the page you are using. Those values, and the hashes it computes from them for matching, stay in the page's memory. They are never written to storage, never logged and never sent anywhere. They are discarded when you leave or reload the page.</p>
+
+  <h2>What it stores, on your device only</h2>
+  <ul>
+    <li><strong>Your settings:</strong> block or observe-only mode, and the sites you allowlisted.</li>
+    <li><strong>Redacted findings:</strong> for each blocked or detected leak, the time, the site you were on, the host the data was going to, the tracker's name if known, the kind of field (for example "email" or "SSN"), how it was encoded (for example "SHA-256"), how it was sent (for example "fetch"), whether it was blocked, and a salted digest that cannot be reversed. A finding never contains what you typed or a plain hash of it. At most the latest 1,000 findings are kept.</li>
+    <li><strong>A per-tab counter</strong> for the toolbar badge.</li>
+  </ul>
+  <p>This lives in the browser's extension storage (<code>chrome.storage.local</code>). Click "Clear" in the popup to delete findings, or remove the extension to delete everything.</p>
+
+  <h2>What it sends</h2>
+  <p>Nothing. The extension makes no network requests of its own: no analytics, no telemetry, no crash reporting, no remote configuration, no remote code. "Export evidence" saves a JSON file of redacted findings to your computer, and only when you click it. The "Report a site" links open public complaint pages (CFPB, FTC, your state attorney general) in a new tab and send them nothing.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Access to the sites you visit</strong> (content scripts on all pages): leaks can happen on any page with a form, so the extension has to inspect outgoing requests before they leave. It reads, compares and blocks locally.</li>
+    <li><strong>storage:</strong> keeps your settings and redacted findings on your device.</li>
+    <li><strong>activeTab:</strong> when you open the popup, shows the current site's name and findings and lets you allowlist it.</li>
+  </ul>
+
+  <h2>Limits</h2>
+  <p>beforesubmit can only see what happens in your browser. A website can still share data from its own servers after you submit a form; that is out of reach for any extension.</p>
+
+  <h2>Source code and contact</h2>
+  <p>beforesubmit is open source under the MIT license: <a href="https://github.com/jaydeep-pipaliya/beforesubmit">github.com/jaydeep-pipaliya/beforesubmit</a>. Questions or concerns: <a href="https://github.com/jaydeep-pipaliya/beforesubmit/issues">open an issue</a>. If this policy ever changes, the change will be visible in the repository history and the date above will be updated.</p>
+</main>
+</body>
+</html>
