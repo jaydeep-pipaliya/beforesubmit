@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>beforesubmit live demo · watch a form leak before you click Submit</title>
+<meta name="description" content="A fake bank form with a fake ad pixel. Type into it and watch your hashed email, phone and SSN get sent before you click Submit. Then install beforesubmit and watch it get blocked.">
+<meta property="og:title" content="This form sends your SSN to an ad network before you click Submit">
+<meta property="og:description" content="Live demo of pre-submit PII leaks, and the open-source extension that blocks them.">
+<script src="pixel.js" async></script>
+<style>
+  :root { --navy: #0b2545; --ink: #13293d; --muted: #5b6b7c; --line: #d8dee6; --accent: #1b6ef3; --red: #c0262d; --code: #0f1720; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #f3f5f8; }
+  .intro { background: #fff8e1; border-bottom: 1px solid #f0d98a; padding: 12px 24px; font-size: 14px; text-align: center; }
+  .intro a { color: inherit; font-weight: 600; }
+  header { background: var(--navy); color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 12px; }
+  header strong { font-size: 18px; letter-spacing: .2px; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 99px; background: #ffd166; color: #3b2a00; }
+  .wrap { max-width: 1100px; margin: 32px auto; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  main, aside { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; box-shadow: 0 8px 30px rgba(11, 37, 69, .06); }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  p.lead { margin: 0 0 18px; color: var(--muted); }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  button { font: 600 15px/1 inherit; cursor: pointer; border-radius: 8px; }
+  button.primary { margin-top: 24px; width: 100%; padding: 13px; border: 0; background: var(--accent); color: #fff; font-size: 16px; }
+  button.ghost { padding: 9px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  #status { margin-top: 12px; text-align: center; font-weight: 600; color: #0a7d32; min-height: 1.2em; }
+  .muted { color: var(--muted); font-size: 14px; }
+  #log { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  #log li { background: var(--code); color: #e6edf3; border-radius: 10px; padding: 12px 14px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  #log li b { color: #ff8a8a; }
+  #log li .h { color: #9ecbff; }
+  #log .empty { background: #f6f8fa; color: var(--muted); font-family: inherit; }
+  .cta { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 14px; }
+  .cta code { background: #f0f3f6; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+  .cta ol { padding-left: 20px; margin: 8px 0 0; }
+  .cta li { margin: 4px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 40px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="intro">
+  Live demo of <a href="https://github.com/jaydeep-pipaliya/beforesubmit">beforesubmit</a>.
+  The bank and its ad pixel are fake. The "ad network" lives at a <code>.invalid</code> address that can never resolve, so nothing you type reaches anyone. Use fake data anyway.
+</div>
+<header><strong>Example Federal</strong><span class="pill">DEMO · NOT A REAL BANK</span></header>
+
+<div class="wrap">
+  <main>
+    <h1>Open a checking account</h1>
+    <p class="lead">Takes about 3 minutes. Nothing is sent until you click Continue.</p>
+    <button type="button" class="ghost" id="sample">Fill with sample data</button>
+    <form id="apply" autocomplete="off">
+      <label for="name">Full name</label>
+      <input id="name" name="fullName" autocomplete="name">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email">
+      <div class="row">
+        <div>
+          <label for="phone">Mobile phone</label>
+          <input id="phone" name="phone" type="tel">
+        </div>
+        <div>
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dob" placeholder="MM/DD/YYYY">
+        </div>
+      </div>
+      <label for="ssn">Social Security number</label>
+      <input id="ssn" name="ssn" inputmode="numeric" placeholder="123-45-6789">
+      <button type="submit" class="primary">Continue</button>
+      <div id="status" role="status"></div>
+    </form>
+  </main>
+
+  <aside>
+    <h2>What the ad pixel tried to send</h2>
+    <p class="muted">Each time you leave a field, the page's pixel hashes what you typed and ships it to the ad network. You have not clicked Continue.</p>
+    <ul id="log" aria-live="polite"><li class="empty">Nothing yet. Type into the form, or click "Fill with sample data".</li></ul>
+    <div class="cta">
+      <strong>A hash is not anonymous.</strong> The ad network already has the SHA-256 of millions of emails and phone numbers, so it can match yours in one lookup.
+      <ol>
+        <li>Install the <a href="https://github.com/jaydeep-pipaliya/beforesubmit/releases/latest">beforesubmit extension</a> and reload this page. These requests get blocked and a red banner names the culprit.</li>
+        <li>Or audit this page from your terminal, without ever clicking Submit:<br><code>npx beforesubmit-cli audit https://jaydeep-pipaliya.github.io/beforesubmit/</code></li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<footer>Open source, MIT. <a href="https://github.com/jaydeep-pipaliya/beforesubmit">github.com/jaydeep-pipaliya/beforesubmit</a></footer>
+
+<script>
+  const form = document.getElementById('apply');
+  const log = document.getElementById('log');
+
+  window.addEventListener('demo-pixel', (e) => {
+    const { field, how, url, hash } = e.detail;
+    log.querySelector('.empty')?.remove();
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    b.textContent = `Your ${field}`;
+    const h = document.createElement('span');
+    h.className = 'h';
+    h.textContent = `${hash.slice(0, 24)}…`;
+    li.append(b, ` (SHA-256) via ${how}\n→ ${new URL(url).host}${new URL(url).pathname}\n`, h);
+    li.style.whiteSpace = 'pre-wrap';
+    log.prepend(li);
+  });
+
+  const SAMPLE = {
+    fullName: 'Jane Doe',
+    email: 'jane.doe@example.com',
+    phone: '(202) 555-0143',
+    dob: '01/02/1990',
+    ssn: '900-01-0001',
+  };
+  document.getElementById('sample').addEventListener('click', async () => {
+    for (const [name, value] of Object.entries(SAMPLE)) {
+      const el = form.elements[name];
+      el.focus();
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 250));
+      el.blur();
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('status').textContent = 'Demo only. Nothing was submitted or stored.';
+  });
+</script>
+</body>
+</html>

@@ -16,7 +16,8 @@
 
 [Chrome · Edge · Brave](https://github.com/jaydeep-pipaliya/beforesubmit/releases/latest)<br>
 [Firefox](https://github.com/jaydeep-pipaliya/beforesubmit/releases/latest)<br>
-<sub>Free. Open source. Stores nothing you type.</sub>
+<sub>Free. Open source. Stores nothing you type.</sub><br>
+<sub>**[Watch a form leak, live](https://jaydeep-pipaliya.github.io/beforesubmit/)**</sub>
 
 </td>
 <td>
@@ -144,7 +145,17 @@ Drop [`.github/workflows/beforesubmit-example.yml`](./.github/workflows/beforesu
 
 A marketing team adds a new "advanced matching" toggle in a tag manager, and the build goes red before it ships.
 
-## Try it in 30 seconds
+## Try it in 10 seconds
+
+Open the **[live demo](https://jaydeep-pipaliya.github.io/beforesubmit/)**: a fake bank form with a fake ad pixel. Click "Fill with sample data" and watch your hashed email, phone and SSN get sent while you're still on the form. The fake ad network sits at a `.invalid` address that can never resolve, so nothing reaches anyone.
+
+Install the extension and reload: the requests are blocked and the red banner shows up. Or audit it from your terminal:
+
+```bash
+npx beforesubmit-cli audit https://jaydeep-pipaliya.github.io/beforesubmit/
+```
+
+To run the full two-site demo locally, including first-party traffic that must not be flagged:
 
 ```bash
 git clone https://github.com/jaydeep-pipaliya/beforesubmit && cd beforesubmit
@@ -193,6 +204,7 @@ This is the method behind the beforesubmit launch study ([link coming](#)). Anyo
 | [`packages/extension`](./packages/extension) | Manifest V3 extension. MAIN-world interceptors, closed-shadow-DOM banner, popup, Firefox `webRequest` layer. |
 | [`packages/cli`](./packages/cli) | `npx beforesubmit-cli audit`. Playwright-based, batch reports, CI mode. |
 | [`demo`](./demo) | Fake bank and fake tracker on two local sites. |
+| [`site`](./site) | The hosted live demo on GitHub Pages. |
 | [`e2e`](./e2e) | Playwright tests that load the built extension and the CLI against the demo. |
 
 ```bash
