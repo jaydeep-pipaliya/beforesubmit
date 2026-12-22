@@ -49,15 +49,15 @@ Use a dark theme, 15 to 16 pt font, an 80-column window, and crop tight to the b
 
 - [ ] Write the list first and freeze it in `study/sites.txt`. Pick by a rule you can state in one sentence ("the 50 largest US banks by deposits, their public checking-account application page"). Don't cherry-pick known offenders.
 - [ ] Only public pages that need no login. Skip anything behind a CAPTCHA or bot wall; record it as "not testable".
-- [ ] Note the date, tool version (`npx beforesubmit --version`), Chromium version and your network location.
+- [ ] Note the date, tool version (`npx beforesubmit-cli --version`), Chromium version and your network location.
 - [ ] Read the Responsible use section in the README out loud to yourself. Really.
 
 ### Run
 
 ```bash
-npx beforesubmit audit --urls study/sites.txt \
+npx beforesubmit-cli audit --urls study/sites.txt \
   --out study/raw.json --md study/report.md --concurrency 2
-npx beforesubmit audit --urls study/sites.txt \
+npx beforesubmit-cli audit --urls study/sites.txt \
   --out study/public.json --md study/public.md --anonymize --concurrency 2
 ```
 
@@ -93,7 +93,7 @@ Send to `security.txt` contacts first, then privacy@ / the DPO, then a support c
 > - {field, e.g. SSN} sent as {encoding, e.g. SHA-256} to {host} ({vendor}) via {transport}
 > - ...
 >
-> To reproduce: `npx beforesubmit audit {url} --headed`. It fills the form with synthetic data (test-audit@example.invalid, SSN 900-01-0001) and never submits. Redacted evidence is attached.
+> To reproduce: `npx beforesubmit-cli audit {url} --headed`. It fills the form with synthetic data (test-audit@example.invalid, SSN 900-01-0001) and never submits. Redacted evidence is attached.
 >
 > This often comes from an "automatic advanced matching" or "enhanced conversions" setting in a tag manager rather than from your own code.
 >
@@ -114,7 +114,7 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 > beforesubmit is two things:
 >
 > 1. A browser extension that remembers what you type (in page memory only) and checks every outgoing fetch/XHR/beacon/pixel against it, including SHA-256/SHA-1/MD5 and Base64 forms. If a third party gets it, the request is dropped and you get a banner.
-> 2. A CLI, `npx beforesubmit audit <url>`, that fills a form with fake data, never submits, and tells you what leaked. It has a `--ci` flag so teams can catch this in a PR.
+> 2. A CLI, `npx beforesubmit-cli audit <url>`, that fills a form with fake data, never submits, and tells you what leaked. It has a `--ci` flag so teams can catch this in a PR.
 >
 > Some details HN might care about: hashing is synchronous pure TypeScript, because `crypto.subtle` is async and a `sendBeacon` is gone before it resolves. First-party is decided by eTLD+1, so `api.bank.com` from `www.bank.com` never alerts. Findings are redacted: no values, no hashes.
 >
@@ -142,7 +142,7 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 
 > Tag managers make it easy to turn on "automatic advanced matching" or "enhanced conversions" without a code review. Those features hash form fields and send them as the user types, before Submit.
 >
-> `npx beforesubmit audit https://yoursite.com/signup` fills the form with fake data, never submits, and prints which third party got which field and in what encoding. `--ci` exits non-zero, and there's a copy-paste GitHub Action.
+> `npx beforesubmit-cli audit https://yoursite.com/signup` fills the form with fake data, never submits, and prints which third party got which field and in what encoding. `--ci` exits non-zero, and there's a copy-paste GitHub Action.
 >
 > It checks raw, URL-encoded, Base64, SHA-256/SHA-1/MD5 (hex and Base64), E.164 phones, and nested JSON/form/Base64 bodies. Same-site subdomains count as first-party.
 >
@@ -154,7 +154,7 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 >
 > beforesubmit caught it and blocked it. {GIF}
 >
-> Free extension + `npx beforesubmit audit <url>` for your own forms. Open source: {link}
+> Free extension + `npx beforesubmit-cli audit <url>` for your own forms. Open source: {link}
 
 Follow-up post with the study:
 
@@ -168,7 +168,7 @@ Follow-up post with the study:
 
 - [x] Replace `OWNER` in README links, CLI help and this file.
 - [x] Add links to the original investigation and TechCrunch article in the README.
-- [ ] Publish `beforesubmit` to npm: add an npm automation token as the `NPM_TOKEN` repo secret, then re-run the `publish` workflow (or `npm login` and `pnpm --filter ./packages/cli publish --access public`). Test `npx beforesubmit audit` on a clean machine.
+- [ ] Publish `beforesubmit-cli` to npm: add an npm automation token as the `NPM_TOKEN` repo secret, then re-run the `publish` workflow (or `npm login` and `pnpm --filter ./packages/cli publish --access public`). Test `npx beforesubmit-cli audit` on a clean machine.
 - [x] Create a GitHub Release with `beforesubmit-chrome.zip` and `beforesubmit-firefox.zip` (v0.1.0).
 - [ ] Submit to the Chrome Web Store and Firefox AMO (review takes days; the Releases zip works meanwhile).
 - [x] Issue templates for false positives and missed leaks (redacted evidence only).

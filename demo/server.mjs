@@ -111,5 +111,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.log(`  Bank app   ${demo.bankUrl}`);
   console.log(`  Tracker    ${demo.trackerOrigin}  (third-party, separate site)`);
   console.log(`\n  Load the extension, open the bank app, type into the form and tab out.`);
-  console.log(`  Or audit it:  npx beforesubmit audit ${demo.bankUrl}\n`);
+  console.log(`  Or audit it:  npx beforesubmit-cli audit ${demo.bankUrl}\n`);
 }

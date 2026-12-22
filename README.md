@@ -22,7 +22,7 @@
 <td>
 
 ```bash
-npx beforesubmit audit https://example.com/signup
+npx beforesubmit-cli audit https://example.com/signup
 ```
 <sub>Fills the form with fake data. Never clicks Submit.</sub>
 
@@ -45,7 +45,7 @@ beforesubmit watches for exactly this, live, in your browser. It also ships a on
 ## What it looks like in a terminal
 
 ```text
-$ npx beforesubmit audit http://bank.localhost:4173/
+$ npx beforesubmit-cli audit http://bank.localhost:4173/
 
 ╭─ beforesubmit audit ───────────────────────────────────────────────────────╮
 │ URL     http://bank.localhost:4173/                                        │
@@ -100,7 +100,7 @@ What you get:
 ## The CLI
 
 ```bash
-npx beforesubmit audit https://example.com/signup
+npx beforesubmit-cli audit https://example.com/signup
 ```
 
 The CLI opens a clean Chromium, fills every visible field it recognizes with obviously fake data (`test-audit@example.invalid`, `202-555-0143`, SSN `900-01-0001`, card `4242 4242 4242 4242`), fires `input`, `change` and `blur`, waits, and reports what left for a third party. Leaking requests are aborted by default, so even the fake data never reaches the vendor.
@@ -109,10 +109,10 @@ The CLI opens a clean Chromium, fills every visible field it recognizes with obv
 
 ```bash
 # Batch mode with reports
-npx beforesubmit audit --urls sites.txt --out report.json --md report.md --anonymize
+npx beforesubmit-cli audit --urls sites.txt --out report.json --md report.md --anonymize
 
 # Fail CI on any leak
-npx beforesubmit audit http://localhost:3000/signup --ci
+npx beforesubmit-cli audit http://localhost:3000/signup --ci
 ```
 
 | Option | What it does |
@@ -135,7 +135,7 @@ Drop [`.github/workflows/beforesubmit-example.yml`](./.github/workflows/beforesu
 ```yaml
 - run: npx --yes playwright install --with-deps chromium
 - run: |
-    npx --yes beforesubmit audit \
+    npx --yes beforesubmit-cli audit \
       "$APP_URL/signup" "$APP_URL/checkout" "$APP_URL/quote" \
       --ci --md beforesubmit.md
 - if: always()
@@ -190,7 +190,7 @@ This is the method behind the beforesubmit launch study ([link coming](#)). Anyo
 | --- | --- |
 | [`packages/core`](./packages/core) | Detection engine: field classifier, synchronous SHA-256/SHA-1/MD5, variant index, payload inspector, eTLD+1 check, vendor map. One dependency (`tldts`). |
 | [`packages/extension`](./packages/extension) | Manifest V3 extension. MAIN-world interceptors, closed-shadow-DOM banner, popup, Firefox `webRequest` layer. |
-| [`packages/cli`](./packages/cli) | `npx beforesubmit audit`. Playwright-based, batch reports, CI mode. |
+| [`packages/cli`](./packages/cli) | `npx beforesubmit-cli audit`. Playwright-based, batch reports, CI mode. |
 | [`demo`](./demo) | Fake bank and fake tracker on two local sites. |
 | [`e2e`](./e2e) | Playwright tests that load the built extension and the CLI against the demo. |
 

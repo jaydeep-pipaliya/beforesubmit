@@ -22,4 +22,4 @@ body:
     id: repro
     attributes:
       label: How to reproduce
-      description: The output of `npx beforesubmit audit <url> --headed` helps a lot
+      description: The output of `npx beforesubmit-cli audit <url> --headed` helps a lot
