@@ -16,10 +16,12 @@ for (const target of ['chrome', 'firefox']) {
     outdir: out,
     bundle: true,
     format: 'iife',
-    target: target === 'chrome' ? 'chrome111' : 'firefox128',
+    target: target === 'chrome' ? 'chrome111' : 'firefox140',
     minify: !watch,
     legalComments: 'none',
     define: { __FIREFOX__: String(target === 'firefox') },
+    // Bundle core from source so this package builds on its own from a clean checkout.
+    alias: { '@beforesubmit/core': join(root, '..', 'core', 'src', 'index.ts') },
     logLevel: 'warning',
   });
   await copyFile(join(root, 'static', `manifest.${target}.json`), join(out, 'manifest.json'));

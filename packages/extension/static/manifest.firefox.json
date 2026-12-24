@@ -1,17 +1,20 @@
 {
   "manifest_version": 3,
   "name": "beforesubmit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Catches and blocks websites sending what you type to ad pixels before you hit Submit.",
   "browser_specific_settings": {
     "gecko": {
       "id": "beforesubmit@beforesubmit.extension",
-      "strict_min_version": "128.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   },
   "permissions": [

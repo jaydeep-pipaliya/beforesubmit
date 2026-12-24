@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "beforesubmit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Catches and blocks websites sending what you type to ad pixels before you hit Submit.",
   "minimum_chrome_version": "111",
   "permissions": [

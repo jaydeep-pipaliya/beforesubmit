@@ -88,7 +88,7 @@ Use it alongside your blocker, not instead of it. Blockers stop known trackers f
 
 **Chrome, Edge, Brave:** download `beforesubmit-chrome.zip` from [Releases](https://github.com/jaydeep-pipaliya/beforesubmit/releases/latest), unzip, open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, pick the folder.
 
-**Firefox 128+:** download `beforesubmit-firefox.zip`, open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, pick `manifest.json`. Firefox asks you to grant site access in the add-on's settings. The Firefox build adds a network-level layer (`webRequest`, blocking) that also catches requests from workers and parser-inserted pixels.
+**Firefox 140+:** download `beforesubmit-firefox.zip`, open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, pick `manifest.json`. Firefox asks you to grant site access in the add-on's settings. The Firefox build adds a network-level layer (`webRequest`, blocking) that also catches requests from workers and parser-inserted pixels.
 
 What you get:
 

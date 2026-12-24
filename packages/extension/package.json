@@ -1,13 +1,13 @@
 {
   "name": "@beforesubmit/extension",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node -e \"console.log('extension is covered by e2e/')\"",
-    "package": "node scripts/build.mjs && cd dist/chrome && zip -qr ../beforesubmit-chrome.zip . && cd ../firefox && zip -qr ../beforesubmit-firefox.zip ."
+    "package": "node scripts/build.mjs && rm -f dist/*.zip && cd dist/chrome && zip -qrX ../beforesubmit-chrome.zip . && cd ../firefox && zip -qrX ../beforesubmit-firefox.zip . && cd ../.. && git -C ../.. archive --format=zip -o packages/extension/dist/beforesubmit-source.zip HEAD"
   },
   "dependencies": {
     "@beforesubmit/core": "workspace:*"
