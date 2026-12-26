@@ -88,7 +88,7 @@ Use it alongside your blocker, not instead of it. Blockers stop known trackers f
 
 **Chrome, Edge, Brave:** download `beforesubmit-chrome.zip` from [Releases](https://github.com/jaydeep-pipaliya/beforesubmit/releases/latest), unzip, open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, pick the folder.
 
-**Firefox 140+:** download `beforesubmit-firefox.zip`, open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, pick `manifest.json`. Firefox removes temporary add-ons when it restarts, so you reload it after each restart. To keep it installed, use Firefox Developer Edition, Nightly or ESR: set `xpinstall.signatures.required` to `false` in `about:config`, then install the zip from `about:addons` → gear icon → **Install Add-on From File**. Firefox asks you to grant site access in the add-on's settings. The Firefox build adds a network-level layer (`webRequest`, blocking) that also catches requests from workers and parser-inserted pixels.
+**Firefox 140+:** download `beforesubmit-firefox.zip`, open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on**, pick `manifest.json`. Firefox removes temporary add-ons when it restarts, so you reload it after each restart. To keep it installed, use Firefox Developer Edition, Nightly or ESR: set `xpinstall.signatures.required` to `false` in `about:config`, then rename the zip to `beforesubmit.xpi` and install it from `about:addons` → gear icon → **Install Add-on From File**. Firefox asks you to grant site access in the add-on's settings. The Firefox build adds a network-level layer (`webRequest`, blocking) that also catches requests from workers and parser-inserted pixels.
 
 What you get:
 
