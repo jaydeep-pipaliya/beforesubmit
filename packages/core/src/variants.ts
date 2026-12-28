@@ -48,11 +48,17 @@ export function normalizations(value: string, field: FieldType): string[] {
       break;
     case 'dob': {
       out.add(digits);
-      const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
-      if (us) {
-        const [, m, d, y] = us;
-        const iso = `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}`;
-        out.add(iso).add(iso.replace(/-/g, ''));
+      const parts = /^(\d{1,2})([/.])(\d{1,2})\2(\d{4})$/.exec(trimmed);
+      if (parts) {
+        const [, a, sep, b, y] = parts;
+        const add = (month: string, day: string) => {
+          if (Number(month) > 12) return;
+          const iso = `${y}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+          out.add(iso).add(iso.replace(/-/g, ''));
+        };
+        // Dots are day first. Slashes can be either order, so an ambiguous date gets both readings.
+        if (sep === '/') add(a!, b!);
+        add(b!, a!);
       }
       break;
     }
