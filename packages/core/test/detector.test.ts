@@ -8,6 +8,7 @@ import {
   buildVariants,
   headline,
   isThirdParty,
+  normalizations,
   sanitizeFinding,
   toFindings,
   vendorFor,
@@ -84,6 +85,26 @@ describe('normalizations', () => {
   it('US-format date of birth to yyyymmdd', () => {
     const d = detector([['dob', '04/05/1923']]);
     expect(kinds(d, { db: hex('sha256', '19230405') })).toEqual(['dob:sha256_hex']);
+  });
+  it('day-first date of birth to yyyymmdd', () => {
+    for (const dob of ['25.04.1923', '25/04/1923']) {
+      const d = detector([['dob', dob]]);
+      expect(kinds(d, { db: hex('sha256', '19230425') })).toEqual(['dob:sha256_hex']);
+      expect(kinds(d, { db: hex('sha256', '1923-04-25') })).toEqual(['dob:sha256_hex']);
+    }
+  });
+  it('dotted date of birth is only read day first', () => {
+    const forms = normalizations('03.04.1990', 'dob');
+    expect(forms).toContain('19900403');
+    expect(forms).not.toContain('19900304');
+  });
+  it('ambiguous slash date of birth is read both ways', () => {
+    const forms = normalizations('03/04/1990', 'dob');
+    expect(forms).toEqual(expect.arrayContaining(['19900304', '1990-03-04', '19900403', '1990-04-03']));
+  });
+  it('slash date of birth never yields a month above 12', () => {
+    expect(normalizations('25/04/1923', 'dob')).not.toContain('19232504');
+    expect(normalizations('04/25/1923', 'dob')).not.toContain('19232504');
   });
   it('variants are deduplicated', () => {
     const tokens = buildVariants(EMAIL, 'email').map((v) => v.token);
