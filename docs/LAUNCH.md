@@ -109,6 +109,10 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 
 **Title:** Show HN: beforesubmit, see which sites send what you type to ad pixels before Submit
 
+**URL field:** https://github.com/jaydeep-pipaliya/beforesubmit
+
+**Text:**
+
 > Hi HN. After the reports that several US banks were sending hashed SSNs and driver's license numbers from loan and account applications to Reddit and X pixels before anyone clicked Submit, I wanted to know how common this is and to block it on my own machine.
 >
 > beforesubmit is two things:
@@ -120,7 +124,7 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 >
 > Limits: it can't see server-side forwarding (Conversions API), and a site that targets it specifically can evade page hooks.
 >
-> I also ran it against {N} {category} sites: {X} sent typed data to a third party before Submit. Method and anonymized data: {link}.
+> You can watch it happen without installing anything: https://jaydeep-pipaliya.github.io/beforesubmit/ is a fake bank form with a fake pixel. Type into it and the page lists what the "ad pixel" tried to send. Or run `npx beforesubmit-cli audit https://jaydeep-pipaliya.github.io/beforesubmit/` and the CLI reports the same leaks.
 >
 > Feedback on false positives is the most useful thing you can give me.
 
@@ -132,7 +136,9 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 >
 > It watches what you type (only in the page, nothing stored or uploaded) and if a third party tries to send it, even hashed, it blocks the request and shows a red banner saying who, which field, and how it was encoded.
 >
-> Open source, no account, no server. Chrome/Edge/Brave and Firefox. GIF of it catching a fake bank form: {link}
+> Open source, no account, no server. Chrome/Edge/Brave and Firefox. Try it on a fake bank form, no install needed: https://jaydeep-pipaliya.github.io/beforesubmit/
+>
+> Code: https://github.com/jaydeep-pipaliya/beforesubmit
 >
 > It won't catch data a site forwards from its own server after you submit. Nothing in a browser can. But the "before you clicked anything" part is now visible.
 
@@ -144,19 +150,21 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 >
 > `npx beforesubmit-cli audit https://yoursite.com/signup` fills the form with fake data, never submits, and prints which third party got which field and in what encoding. `--ci` exits non-zero, and there's a copy-paste GitHub Action.
 >
-> It checks raw, URL-encoded, Base64, SHA-256/SHA-1/MD5 (hex and Base64), E.164 phones, and nested JSON/form/Base64 bodies. Same-site subdomains count as first-party.
+> It checks raw, URL-encoded, Base64, SHA-256/SHA-1/MD5 (hex and Base64), US phone numbers in E.164 form, and nested JSON/form/Base64 bodies. Same-site subdomains count as first-party.
 >
-> Repo: {link}. Happy to take PRs for vendor labels or encodings I missed.
+> Live demo you can audit: https://jaydeep-pipaliya.github.io/beforesubmit/
+>
+> Repo: https://github.com/jaydeep-pipaliya/beforesubmit. Happy to take PRs for vendor labels or encodings I missed.
 
 ### X / LinkedIn
 
 > Typed a fake SSN into a fake bank form. Never clicked Submit. A "pixel" tried to send the SHA-256 of it to an ad server anyway.
 >
-> beforesubmit caught it and blocked it. {GIF}
+> beforesubmit caught it and blocked it. Try the fake form yourself: https://jaydeep-pipaliya.github.io/beforesubmit/
 >
-> Free extension + `npx beforesubmit-cli audit <url>` for your own forms. Open source: {link}
+> Free extension + `npx beforesubmit-cli audit <url>` for your own forms. Open source: https://github.com/jaydeep-pipaliya/beforesubmit
 
-Follow-up post with the study:
+Follow-up post, only after a study is done and affected sites have been notified (see sections 2 and 3):
 
 > I checked {N} {category} sites with the same tool. {X} of them sent something typed into the form to a third party before Submit.
 >
@@ -168,9 +176,11 @@ Follow-up post with the study:
 
 - [x] Replace `OWNER` in README links, CLI help and this file.
 - [x] Add links to the original investigation and TechCrunch article in the README.
-- [ ] Publish `beforesubmit-cli` to npm: add an npm automation token as the `NPM_TOKEN` repo secret, then re-run the `publish` workflow (or `npm login` and `pnpm --filter ./packages/cli publish --access public`). Test `npx beforesubmit-cli audit` on a clean machine.
+- [x] Publish `beforesubmit-cli` to npm (0.1.1).
 - [x] Create a GitHub Release with `beforesubmit-chrome.zip` and `beforesubmit-firefox.zip` (v0.1.0).
-- [ ] Submit to the Chrome Web Store and Firefox AMO (review takes days; the Releases zip works meanwhile).
+- [ ] (Optional, later) Chrome Web Store and Firefox AMO. Listings are ready in `store/`. Not needed for launch: the Releases zips work.
+- [x] Hosted live demo on GitHub Pages.
+- [x] Starter issues (#1 to #7) and a PR template.
 - [x] Issue templates for false positives and missed leaks (redacted evidence only).
 - [x] Repo topics: `privacy`, `tracking`, `pixel`, `pii`, `browser-extension`, `playwright`, `security`.
 - [ ] Post Show HN on a weekday morning US Eastern. Be in the thread for the first 3 hours.
