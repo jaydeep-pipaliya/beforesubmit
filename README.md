@@ -214,6 +214,12 @@ pnpm e2e                                    # extension + CLI against the demo
 pnpm demo:record                            # re-record assets/demo.gif
 ```
 
+## Contributing
+
+Issues labeled [good first issue](https://github.com/jaydeep-pipaliya/beforesubmit/labels/good%20first%20issue) are small and come with pointers to the exact file and test to change. The most useful contributions are new vendor labels, non-English field labels, and encodings that trackers use and beforesubmit misses. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the ground rules.
+
+Found a site leaking? Use the [missed leak](https://github.com/jaydeep-pipaliya/beforesubmit/issues/new?template=missed-leak.yml) template. Got a warning on a site that wasn't leaking? Use [false positive](https://github.com/jaydeep-pipaliya/beforesubmit/issues/new?template=false-positive.yml). False positives get fixed first.
+
 ## Why now
 
 Several state privacy changes land on **January 1, 2027**: Oklahoma's and Louisiana's comprehensive privacy laws take effect, California's rules on automated decision-making technology and AB 566 (browsers must offer an opt-out preference signal) start applying, and New Hampshire's ban on selling data of children under 13 begins. None of that makes a hashed SSN in an ad pixel okay today. It's just a good week to check your forms.
