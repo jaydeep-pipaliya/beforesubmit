@@ -107,7 +107,7 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 
 ### Show HN
 
-**Title:** Show HN: beforesubmit, see which sites send what you type to ad pixels before Submit
+**Title:** Show HN: beforesubmit, see what forms send to ad pixels before you click Submit
 
 **URL field:** https://github.com/jaydeep-pipaliya/beforesubmit
 
