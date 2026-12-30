@@ -132,7 +132,11 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 
 Do **not** post this in r/privacy: its rules 3 (no self-promotion, instant ban) and 13 (app posts on hold, open source included) forbid it. Ask the r/privacy mods first if you want it there. The text below works in the subreddits named in this heading.
 
-**Title:** I built a free extension that blocks sites from sending what you type to ad pixels before you hit Submit
+**Title for r/opensource:** Some websites send your email and phone number to ad trackers before you even click Submit. I made a free, open-source tool that catches it
+
+**Title for r/chrome_extensions:** I made a free extension that stops websites from sending what you type to ad trackers before you click Submit
+
+**Title for r/SideProject:** I built a free extension that blocks sites from sending what you type to ad pixels before you hit Submit
 
 > You know the investigation where banks were sending hashed SSNs from application forms to Reddit and X pixels before people submitted? I wanted to see it happen on my own screen, so I built beforesubmit.
 >
