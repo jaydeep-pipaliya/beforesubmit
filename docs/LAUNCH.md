@@ -128,7 +128,9 @@ Plain language. No "revolutionary", no "game-changer", no emoji walls. Lead with
 >
 > Feedback on false positives is the most useful thing you can give me.
 
-### r/privacy
+### r/SideProject, r/opensource, r/chrome_extensions
+
+Do **not** post this in r/privacy: its rules 3 (no self-promotion, instant ban) and 13 (app posts on hold, open source included) forbid it. Ask the r/privacy mods first if you want it there. The text below works in the subreddits named in this heading.
 
 **Title:** I built a free extension that blocks sites from sending what you type to ad pixels before you hit Submit
 
